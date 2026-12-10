@@ -14,6 +14,8 @@ White = LCD.RGB(250, 250, 250)
 
 BANK = 100.0
 pass_bet = -1
+place_bet = -1
+place_pos = -1
 POINT = -1
 
 start_flag = False
@@ -25,7 +27,7 @@ sp = BLESimplePeripheral(ble)
 LED0 = Pin("LED", Pin.OUT)
 
 def on_rx(data):
-    global BANK, OFF_FLAG, pass_bet
+    global BANK, OFF_FLAG, pass_bet, place_bet, place_pos
     print("Data received: ", data)
     parts = data.decode().strip().upper().split(',')
     if OFF_FLAG == True:
@@ -42,17 +44,31 @@ def on_rx(data):
                 return
             print('Bank: ', BANK)
             print('Bet: ', bet)
-            bet = pass_bet
+            pass_bet = bet
             BANK -= bet
             print('Bank after bet: ', BANK)
             #this calls the handle roll win/loss logic
             pass_handler()
         else:
             print('invalid: use (pass, #)')
-    elif data == 'PLACE':
+    elif parts[0] == 'PLACE':
         #place, bet, number - only if the game is ON
         print('place bet')
-
+        try:
+            bet = int(parts[1])
+            place = int(parts[2])
+        except ValueError:
+            print('invalid bet')
+            return
+        if bet <= 0 or bet > BANK or place not in (6, 8):
+            print('invalid bet')
+            return
+        place_bet = bet
+        place_pos = place
+        BANK -= bet
+        print(place_bet, " ", place_pos, " ", BANK)
+        place_handler()
+        
 def btn_irq(pin):
     global start_flag
     start_flag = True
@@ -81,7 +97,7 @@ def pass_handler():
     print('roll: ', result)
     if result in (7, 11):
         print('you win 2x')
-        BANK += 2 * pass_bet
+        BANK += (2 * pass_bet)
         pass_bet = 0
         print('bank after win: ', BANK)
     elif result in (2, 3, 12):
@@ -94,7 +110,16 @@ def pass_handler():
         print('point is set to: ', POINT)
     
 def place_handler():
-    ...
+    global BANK, place_bet, place_pos, OFF_FLAG
+    result = roll()
+    print(result)
+    if result == 7:
+        print('you lose')
+        OFF_FLAG = True
+    elif result in (6, 8):
+        print('you win 1.2X')
+    else:
+        print('point stays')
 
 New_Screen()
 

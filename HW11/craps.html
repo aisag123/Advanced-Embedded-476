@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pico Craps</title>
+</head>
+<body>
+<h1>Pico Craps</h1>
+<p>Bank: ${bank}</p>
+<p>Phase: {phase} &nbsp; Point: {point}</p>
+<p>Last roll: {roll}</p>
+<p>Pass: ${pass_bet} &nbsp; Place 6: ${p6} &nbsp; Place 8: ${p8}</p>
+<p><b>{msg}</b></p>
+
+<form>
+<input type="hidden" name="cmd" value="PASS">
+$<input type="number" name="amt" value="10">
+<button>Pass Bet</button>
+</form>
+
+<form>
+<input type="hidden" name="cmd" value="PLACE">
+<select name="num"><option>6</option><option>8</option></select>
+$<input type="number" name="amt" value="5">
+<button>Place Bet</button>
+</form>
+
+<form>
+<input type="hidden" name="cmd" value="ROLL">
+<button>Roll Dice</button>
+</form>
+</body>
+</html>
